@@ -1,5 +1,3 @@
-import { decode } from 'he';
-
 /**
  * Add mixins to a class, useful for splitting files.
  * @param {object} [master] Master class to add mixins to.
@@ -153,19 +151,25 @@ export const parseFloatWithFallback = (value, fallback = 0) => {
 };
 
 /**
- * HTML decode and strip HTML.
- * @param {string|object} html html.
- * @returns {string} html value.
+ * Decode HTML entities and strip HTML tags until none are left, so the result is safe as text and as HTML.
+ * @param {string} input Text, may contain HTML and HTML entities.
+ * @returns {string} Plain text.
  */
-export const purifyHTML = (html) => {
-  if (typeof html !== 'string') {
+export const toPlainText = (input) => {
+  if (typeof input !== 'string') {
     return '';
   }
 
-  let text = decode(html);
-  const div = document.createElement('div');
-  div.innerHTML = text;
-  text = div.textContent || div.innerText || '';
+  // Template content is inert, so no scripts or event handlers will run while parsing
+  const template = document.createElement('template');
+
+  let text = input;
+  let previousText;
+  do {
+    previousText = text;
+    template.innerHTML = previousText;
+    text = template.content.textContent;
+  } while (text !== previousText);
 
   return text;
 };

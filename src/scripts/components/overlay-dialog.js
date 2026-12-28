@@ -1,5 +1,5 @@
 import FocusTrap from '@services/focus-trap.js';
-import { extend, purifyHTML } from '@services/util.js';
+import { extend, toPlainText } from '@services/util.js';
 import './overlay-dialog.scss';
 
 /** Class representing an overlay dialog */
@@ -111,7 +111,7 @@ export default class OverlayDialog {
    * @param {string} text Headline text to set.
    */
   setTitle(text) {
-    text = purifyHTML(text);
+    text = toPlainText(text);
 
     this.headlineText.innerText = text;
     this.dom.setAttribute(
